@@ -74,7 +74,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 30, ram: 2048M, name: "Android 11, 2 GB" }
+          - { api: 30, ram: 2048M, name: "Android 11, with an outdated web view" }
+          - { api: 34, ram: 2048M, name: "Android 14, 2 GB" }
           - { api: 35, ram: 4096M, name: "Android 15, 4 GB" }
     name: Emulated phone (${{ matrix.name }})
     steps:
