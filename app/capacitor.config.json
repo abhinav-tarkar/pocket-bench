@@ -13,6 +13,6 @@
     "captureInput": false,
     "webContentsDebuggingEnabled": false,
     "resolveServiceWorkerRequests": false,
-    "minWebViewVersion": 100
+    "minWebViewVersion": 92
   }
 }
