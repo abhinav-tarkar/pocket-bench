@@ -1,0 +1,89 @@
+name: Release
+# Push a tag such as v2.0.0. It must equal "app" in VERSION.json, and "appCode" must be higher than in the last release.
+on:
+  push: { tags: ["v[0-9]+.[0-9]+.[0-9]+"] }
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
+  build:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: release
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PB_SITE: ${{ vars.PB_SITE || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: The tag and the version numbers must agree
+        run: |
+          set -euo pipefail
+          NAME=$(jq -r .app VERSION.json); CODE=$(jq -r .appCode VERSION.json)
+          [ "v$NAME" = "$GITHUB_REF_NAME" ] || { echo "::error::The tag is $GITHUB_REF_NAME but VERSION.json says $NAME"; exit 1; }
+          if gh release download --repo "$GITHUB_REPOSITORY" --pattern version.json --dir last 2>/dev/null; then
+            LAST=$(jq -r .versionCode last/version.json)
+            [ "$CODE" -gt "$LAST" ] || { echo "::error::appCode is $CODE. It must be higher than $LAST, or phones refuse the update"; exit 1; }
+          fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 21 }
+      - name: Build and sign
+        env:
+          KEYSTORE_B64: ${{ secrets.PB_KEYSTORE_B64 }}
+          PB_KS_PASS: ${{ secrets.PB_KS_PASS }}
+          PB_KEY_ALIAS: ${{ secrets.PB_KEY_ALIAS }}
+          CERT: ${{ vars.PB_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          for v in KEYSTORE_B64 PB_KS_PASS PB_KEY_ALIAS; do [ -n "${!v}" ] || { echo "::error::Add the secret for $v first. The README shows how"; exit 1; }; done
+          export PB_KEYSTORE="$RUNNER_TEMP/release.jks"; trap 'rm -f "$PB_KEYSTORE"' EXIT
+          python3 scripts/build.py
+          (cd app && npm ci --ignore-scripts && npm run sync)
+          printf %s "$KEYSTORE_B64" | base64 -d > "$PB_KEYSTORE"
+          (cd app/android && ./gradlew --no-daemon assembleRelease bundleRelease)
+          mkdir -p out; cp app/android/app/build/outputs/apk/release/app-release.apk out/pocket-bench.apk; cp app/android/app/build/outputs/bundle/release/app-release.aab out/pocket-bench.aab
+          python3 scripts/check.py out/pocket-bench.apk out/pocket-bench.aab
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --verbose --print-certs out/pocket-bench.apk | tee cert.txt
+          GOT=$(sed -n 's/^.*certificate SHA-256 digest: //p' cert.txt | head -1)
+          if [ -n "$CERT" ]; then [ "$GOT" = "$CERT" ] || { echo "::error::Signed with a different key than before. Phones would refuse this update"; exit 1; }
+          else echo "::notice::Save this as the repository variable PB_CERT_SHA256, so a wrong key is caught next time: $GOT"; fi
+          if "$BT/aapt2" dump permissions out/pocket-bench.apk | grep -q 'android.permission.INTERNET'; then echo "::error::The app asks for the internet"; exit 1; fi
+          python3 scripts/version.py full out/pocket-bench.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/pocket-bench.apk" > out/version.json
+          cp dist/pocket-bench-site.zip out/
+          (cd out && sha256sum pocket-bench.apk pocket-bench.aab pocket-bench-site.zip > SHA256SUMS.txt && cat SHA256SUMS.txt version.json)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: release, path: out, if-no-files-found: error }
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: { contents: write, id-token: write, attestations: write }
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: release, path: out }
+      - run: cd out && sha256sum -c SHA256SUMS.txt
+      - name: Proof of where the files were built
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with: { subject-path: "out/pocket-bench.*" }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          { echo "Android 8 or newer. Download **pocket-bench.apk** and open it."; echo; echo "SHA-256 of the APK: \`$(jq -r .sha256 out/version.json)\`"; } > notes.md
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Pocket Bench $GITHUB_REF_NAME" --notes-file notes.md out/pocket-bench.apk out/pocket-bench.aab out/pocket-bench-site.zip out/version.json out/SHA256SUMS.txt
+
+  site:
+    needs: publish
+    permissions: { contents: read, pages: write, id-token: write }
+    uses: ./.github/workflows/site.yml
