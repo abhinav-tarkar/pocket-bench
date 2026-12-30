@@ -1,0 +1,28 @@
+name: Unpack the first upload
+# Used once: joins the uploaded parts, checks them and puts the project files in place.
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/unpack.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          set -euo pipefail
+          cat project.part* > "$RUNNER_TEMP/p.zip"
+          echo "e9e81ce59676df858f1433946d44ad4b228bcc2348d71819740d1c64e6015609  $RUNNER_TEMP/p.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/p.zip" -d "$RUNNER_TEMP"
+          rm -rf "$RUNNER_TEMP/pocket-bench/.github/workflows"
+          git rm -q project.part*
+          cp -a "$RUNNER_TEMP/pocket-bench/." .
+          python3 scripts/build.py && python3 scripts/check.py
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git status --short | head -5
+          git commit -qm "Pocket Bench: website, light and full Android apps, checks and free release pipeline"
+          git push origin HEAD:main
