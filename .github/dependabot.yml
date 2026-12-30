@@ -2,4 +2,4 @@ version: 2
 updates:
   - { package-ecosystem: github-actions, directory: /, schedule: { interval: monthly } }
   - { package-ecosystem: npm, directory: /app, schedule: { interval: monthly }, groups: { capacitor: { patterns: ["@capacitor/*"] } } }
-  - { package-ecosystem: gradle, directory: /app/android, schedule: { interval: monthly } }
+  - { package-ecosystem: gradle, directory: /app/android, schedule: { interval: monthly }, groups: { all: { patterns: ["*"] } } }
