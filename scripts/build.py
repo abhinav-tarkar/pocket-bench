@@ -22,7 +22,19 @@ for f in os.listdir(OUT) if os.path.isdir(OUT) else []:
 for f in('site','art','one'):shutil.rmtree(f'{OUT}/{f}',ignore_errors=True)
 
 # ---------- the page without the bundling, for places that load each script by itself ----------
-html=one(rd('src/shell.html'),'%%SCRIPT%%',S['app.js'])
+def colours(t):
+    """light-dark(a,b) needs a browser from 2024. var(--L,a) var(--D,b) says the same to every browser: one of the two is empty."""
+    while(i:=t.find('light-dark('))>=0:
+        d,cut,k=1,None,i+11
+        while d:
+            c=t[k];d+=(c=='(')-(c==')')
+            if c==','and d==1 and cut is None:cut=k
+            k+=1
+        t=t[:i]+'var(--L,'+t[i+11:cut].strip()+') var(--D,'+t[cut+1:k-1].strip()+')'+t[k:]
+    on,off='{--L:initial;--D: }','{--L: ;--D:initial}'
+    return t.replace('<style>',f'<style>:root{on}@media(prefers-color-scheme:dark){{:root:not([data-theme=light]){off}}}:root[data-theme=dark]{off}:root[data-mode=light]{on}:root[data-mode=dark]{off}'
+     '@supports not (color:color-mix(in srgb,red,red)){:root,[class*=k-]{--brick:var(--L,var(--c)) var(--D,#f3f3f6)!important;--tint:var(--L,#eceffb) var(--D,#262a38)!important}}',1)
+html=one(colours(rd('src/shell.html')),'%%SCRIPT%%',S['app.js'])
 G='https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800;900&family=Kalam&family=Caveat&family=Patrick+Hand&family=Homemade+Apple&display=swap'
 glink=one(html,'href="fonts.css"',f'href="{G}"');HOSTED={'ort-gpu.js','ort-gpu-wasm.js','ort-threads.js'} # need headers that only a real host gives
 S1=dict(S);S1['aitab.js']=thumbs+'\n'+S['aitab.js'];wr(OUT+'/art/index.html',glink)
@@ -41,7 +53,7 @@ DATA=['bg-model.js','face-net.js','ort-wasm.js','ort-threads.js','ort-gpu-wasm.j
 more='\n;'.join(S[f] for f in LATER)+'\n;'+thumbs+'\n';wr(D+'/more.js',more)
 idx=subprocess.run(['node',R+'/scripts/index.mjs'],capture_output=True,text=True);assert idx.returncode==0,idx.stderr[-600:]
 v=h8((''.join(S[f] for f in ALL+['app.js'])+json.dumps(H)).encode());J=lambda x:json.dumps(x,ensure_ascii=False,separators=(',',':'))
-wr(D+'/tools.js',f"window.PB_V={{v:'{v}',d:'{day}'}};window.PB_MORE='more.js?v={h8(more.encode())}';window.PB_H={J({k:x for k,x in H.items() if k.endswith('.js')})};window.PB_S={J({f:[len(B[f]),sha(B[f])] for f in DATA})};\nwindow.PB_IDX={idx.stdout};\n"+'\n;'.join(S[f] for f in FIRST)+'\n;'+S['app.js'])
+wr(D+'/tools.js',f"if(window.PB_OLD)throw Error('This browser is too old');window.PB_V={{v:'{v}',d:'{day}'}};window.PB_MORE='more.js?v={h8(more.encode())}';window.PB_H={J({k:x for k,x in H.items() if k.endswith('.js')})};window.PB_S={J({f:[len(B[f]),sha(B[f])] for f in DATA})};\nwindow.PB_IDX={idx.stdout};\n"+'\n;'.join(S[f] for f in FIRST)+'\n;'+S['app.js'])
 tools=open(D+'/tools.js','rb').read()
 web=one(html,''.join(f'<script src="{f}"></script>' for f in ALL),'');i=web.index(S['app.js']);web=web[:web.rindex('<script>',0,i)]+web[web.index('</script>',i)+9:]
 web=one(web,'<link rel="stylesheet" href="fonts.css">','<link rel="preload" href="lib/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><style>'+rd('assets/fonts.css')+'</style>'
