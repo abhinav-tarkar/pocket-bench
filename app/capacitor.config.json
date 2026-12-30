@@ -1,0 +1,18 @@
+{
+  "appId": "app.pocketbench",
+  "appName": "Pocket Bench",
+  "webDir": "www",
+  "backgroundColor": "#2447f0",
+  "loggingBehavior": "none",
+  "server": {
+    "hostname": "localhost",
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false,
+    "resolveServiceWorkerRequests": false,
+    "minWebViewVersion": 100
+  }
+}

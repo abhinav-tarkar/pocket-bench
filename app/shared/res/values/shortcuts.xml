@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="s_text">Read text</string>
+    <string name="l_text">Read text from a photo</string>
+    <string name="s_cut">Cut out</string>
+    <string name="l_cut">Remove a background</string>
+    <string name="s_pdf">Photo to PDF</string>
+    <string name="l_pdf">Turn photos into a PDF</string>
+    <string name="s_qr">Scan QR</string>
+    <string name="l_qr">Read a QR code</string>
+</resources>

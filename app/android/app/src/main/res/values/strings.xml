@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pocket Bench</string>
+    <string name="title_activity_main">Pocket Bench</string>
+    <string name="package_name">app.pocketbench</string>
+    <string name="custom_url_scheme">app.pocketbench</string>
+    <string name="widget_name">Pocket Bench tools</string>
+    <string name="widget_about">Four quick tools and what you did last</string>
+</resources>

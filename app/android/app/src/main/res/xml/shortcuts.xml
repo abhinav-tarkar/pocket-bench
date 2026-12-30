@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="image-text" android:enabled="true" android:icon="@drawable/i_text" android:shortcutShortLabel="@string/s_text" android:shortcutLongLabel="@string/l_text">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.pocketbench" android:targetClass="app.pocketbench.MainActivity" android:data="pocketbench://tool/image-text" />
+    </shortcut>
+    <shortcut android:shortcutId="remove-background" android:enabled="true" android:icon="@drawable/i_cut" android:shortcutShortLabel="@string/s_cut" android:shortcutLongLabel="@string/l_cut">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.pocketbench" android:targetClass="app.pocketbench.MainActivity" android:data="pocketbench://tool/remove-background" />
+    </shortcut>
+    <shortcut android:shortcutId="images-to-pdf" android:enabled="true" android:icon="@drawable/i_pdf" android:shortcutShortLabel="@string/s_pdf" android:shortcutLongLabel="@string/l_pdf">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.pocketbench" android:targetClass="app.pocketbench.MainActivity" android:data="pocketbench://tool/images-to-pdf" />
+    </shortcut>
+    <shortcut android:shortcutId="qr-read" android:enabled="true" android:icon="@drawable/i_qr" android:shortcutShortLabel="@string/s_qr" android:shortcutLongLabel="@string/l_qr">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.pocketbench" android:targetClass="app.pocketbench.MainActivity" android:data="pocketbench://tool/qr-read" />
+    </shortcut>
+</shortcuts>

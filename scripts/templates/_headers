@@ -1,0 +1,18 @@
+# Written by scripts/build.py. Change src/headers.json or scripts/templates/_headers instead.
+/lib/*
+  Cache-Control: public, max-age=31536000, immutable
+/tools.js
+  Cache-Control: public, max-age=31536000, immutable
+/more.js
+  Cache-Control: public, max-age=31536000, immutable
+/sw.js
+  Cache-Control: no-cache
+/*
+%%HEADERS%%
+/*.wasm
+  Content-Type: application/wasm
+/android/*.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment
+/android/version.json
+  Cache-Control: no-cache

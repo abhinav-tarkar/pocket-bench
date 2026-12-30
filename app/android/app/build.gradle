@@ -1,0 +1,58 @@
+apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+
+android {
+    namespace = "app.pocketbench"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId = "app.pocketbench"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        // Set in VERSION.json. The light app uses 1000 to 1999, so this one always installs over it
+        def v = new groovy.json.JsonSlurper().parse(file("$rootDir/../../VERSION.json"))
+        versionCode = v.appCode
+        versionName = v.app
+    }
+    // The parts that both Android builds share live in one place, so they cannot drift apart
+    sourceSets {
+        main {
+            java.srcDir "$rootDir/../shared/java"
+            res.srcDir "$rootDir/../shared/res"
+        }
+    }
+    buildFeatures {
+        compose = true
+    }
+    signingConfigs {
+        // The key and its passwords come from the environment and are never stored in the project
+        release {
+            if (System.getenv("PB_KEYSTORE")) {
+                storeFile = file(System.getenv("PB_KEYSTORE"))
+                storePassword = System.getenv("PB_KS_PASS")
+                keyAlias = System.getenv("PB_KEY_ALIAS")
+                keyPassword = System.getenv("PB_KS_PASS")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (System.getenv("PB_KEYSTORE")) signingConfig = signingConfigs.release
+        }
+    }
+    // No ABI splits: the AI is WebAssembly inside the page, so there is no native code and one APK fits every phone.
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:$rootProject.ext.androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$rootProject.ext.androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$rootProject.ext.coreSplashScreenVersion"
+    implementation "androidx.webkit:webkit:$rootProject.ext.androidxWebkitVersion"
+    implementation "androidx.glance:glance-appwidget:$rootProject.ext.glanceVersion"
+    implementation "androidx.datastore:datastore-preferences:$rootProject.ext.datastoreVersion"
+    implementation project(':capacitor-android')
+}
+
+apply from: 'capacitor.build.gradle'

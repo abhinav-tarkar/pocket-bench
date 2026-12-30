@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp" android:background="@drawable/w_back">
+    <LinearLayout android:id="@+id/w_head" android:layout_width="match_parent" android:layout_height="32dp" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/w_title" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center_vertical" android:text="Pocket Bench" android:textStyle="bold" android:textSize="15sp" android:textColor="@color/w_ink" android:maxLines="1" />
+        <ImageView android:id="@+id/w_refresh" android:layout_width="40dp" android:layout_height="match_parent" android:padding="6dp" android:src="@drawable/i_refresh" android:contentDescription="Refresh" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+        <LinearLayout android:id="@+id/w_text" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="0dp" android:orientation="vertical" android:gravity="center" android:padding="4dp" android:background="@drawable/w_cell" android:contentDescription="Read text">
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/i_text" android:importantForAccessibility="no" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="Read text" android:textSize="12sp" android:textColor="@color/w_ink" android:gravity="center" android:maxLines="2" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/w_cut" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="6dp" android:orientation="vertical" android:gravity="center" android:padding="4dp" android:background="@drawable/w_cell" android:contentDescription="Cut out">
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/i_cut" android:importantForAccessibility="no" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="Cut out" android:textSize="12sp" android:textColor="@color/w_ink" android:gravity="center" android:maxLines="2" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/w_pdf" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="6dp" android:orientation="vertical" android:gravity="center" android:padding="4dp" android:background="@drawable/w_cell" android:contentDescription="Photo to PDF">
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/i_pdf" android:importantForAccessibility="no" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="Photo to PDF" android:textSize="12sp" android:textColor="@color/w_ink" android:gravity="center" android:maxLines="2" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/w_qr" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="6dp" android:orientation="vertical" android:gravity="center" android:padding="4dp" android:background="@drawable/w_cell" android:contentDescription="Scan QR">
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/i_qr" android:importantForAccessibility="no" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="Scan QR" android:textSize="12sp" android:textColor="@color/w_ink" android:gravity="center" android:maxLines="2" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/w_news" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="vertical">
+        <TextView android:id="@+id/w_line2" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/w_ink" android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/w_line1" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/w_soft" android:maxLines="1" android:ellipsize="end" />
+    </LinearLayout>
+</LinearLayout>

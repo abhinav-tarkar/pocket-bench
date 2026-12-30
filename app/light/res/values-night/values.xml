@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_back">#1A1C22</color>
+    <color name="w_ink">#F3F3F6</color>
+    <color name="w_soft">#B4B7C2</color>
+    <color name="w_cell">#2A2E3D</color>
+    <color name="w_mark">#A9B8FF</color>
+    <style name="App" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/splash</item>
+        <item name="android:colorPrimary">#2447F0</item>
+        <item name="android:colorAccent">#A9B8FF</item>
+        <item name="android:statusBarColor">#2447F0</item>
+    </style>
+</resources>

@@ -1,0 +1,8 @@
+dist/
+node_modules/
+app/www/
+*.jks
+*.keystore
+*.apk
+*.aab
+__pycache__/
